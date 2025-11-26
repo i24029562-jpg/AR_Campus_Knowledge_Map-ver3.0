@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Campus Tacit Knowledge Map</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Stone & Academic Teal -->
+    <!-- Backgrounds: bg-stone-50 (Warm Neutral) -->
+    <!-- Primary Text: text-stone-900 -->
+    <!-- Primary Accent: text-teal-600 (Technology/Solution) -->
+    <!-- Secondary Accent: text-amber-500 (Warnings/Highlights) -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* stone-50 */
+            color: #1c1917; /* stone-900 */
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* max-w-2xl equivalent logic */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(231, 229, 228, 0.5);
+        }
+
+        .phone-frame {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 12px solid #292524;
+            border-radius: 2.5rem;
+            overflow: hidden;
+            position: relative;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .ar-bubble {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Scene Backgrounds using CSS Gradients (No External Images) */
+        .scene-library {
+            background: linear-gradient(135deg, #e5e5e5 0%, #d6d3d1 100%);
+        }
+        
+        .scene-canteen {
+            background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+        }
+
+        .nav-active {
+            color: #0d9488;
+            border-bottom: 2px solid #0d9488;
+        }
+    </style>
+
+    <!-- Application Structure Plan: 
+         1. Hero Section: Immediate value proposition and hook.
+         2. The Problem Dashboard: Interactive visualization of the "Three Unknowns" and Gap Analysis data (Chart.js).
+         3. Research & Theory Hub: A tabbed interface combining Methodology, Findings, and Theoretical Basis to establish credibility.
+         4. The Solution Simulator: A core interactive component simulating the AR phone interface. Users can toggle "AR Mode" and switch scenarios (Library/Canteen) to experience the "Tacit Knowledge" overlay.
+         5. Roadmap & Future: A timeline view of the project's evolution.
+         6. Footer: Team info and References.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Problem Section: Bar Chart (Chart.js) to visualize the high percentages of pain points (74%, 45%, 84%).
+         - Research Section: Grid layout with number counters for methodology; Card layout for Theory.
+         - AR Simulator: CSS-constructed scenes (Library/Canteen) with DOM manipulation to toggle "AR Layers" (floating divs). Justification: Allows users to "feel" the difference between static and tacit knowledge.
+         - Future Roadmap: Vertical timeline.
+         - Confirming NO SVG/Mermaid: All icons are Emojis or CSS shapes. Charts are Canvas.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📱</span>
+                    <span class="font-bold text-xl tracking-tight text-stone-800">AR Tacit Map</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('problem')" class="text-stone-600 hover:text-teal-600 font-medium transition-colors">The Problem</button>
+                    <button onclick="scrollToSection('research')" class="text-stone-600 hover:text-teal-600 font-medium transition-colors">Research</button>
+                    <button onclick="scrollToSection('solution')" class="text-stone-600 hover:text-teal-600 font-medium transition-colors">AR Experience</button>
+                    <button onclick="scrollToSection('roadmap')" class="text-stone-600 hover:text-teal-600 font-medium transition-colors">Future</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 bg-stone-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-block mb-4 px-4 py-1 rounded-full bg-teal-100 text-teal-800 text-sm font-semibold">
+                Project Group 6 • 11/26/2025
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-stone-900 tracking-tight mb-6">
+                AR Campus <span class="text-teal-600">Tacit Knowledge</span> Map
+            </h1>
+            <p class="max-w-2xl mx-auto text-xl text-stone-600 mb-10 leading-relaxed">
+                Empowering freshman spatial cognition and efficient adaptation by making the invisible "insider tips" visible through Augmented Reality.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToSection('solution')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform transform hover:-translate-y-1">
+                    Try the AR Demo
+                </button>
+                <button onclick="scrollToSection('problem')" class="bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 font-bold py-3 px-8 rounded-lg shadow-sm transition-colors">
+                    View Analysis
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Problem Section -->
+    <section id="problem" class="py-20 bg-white border-y border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 text-center md:text-left">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">The Tacit Knowledge Vacuum</h2>
+                <p class="text-stone-600 max-w-3xl">
+                    Traditional maps tell you "Where you are," but freshmen face a "Three Unknowns" dilemma that causes significant efficiency loss.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Interactive Cards -->
+                <div class="space-y-4">
+                    <div onclick="updateChart('time')" class="p-6 rounded-xl border border-stone-200 bg-stone-50 hover:border-teal-400 hover:shadow-md cursor-pointer transition-all group active-card" id="card-time">
+                        <div class="flex items-center gap-4 mb-2">
+                            <span class="text-3xl">⏳</span>
+                            <h3 class="text-xl font-bold text-stone-800">Unknown Time</h3>
+                        </div>
+                        <p class="text-stone-600 text-sm group-hover:text-stone-900">Unaware of peak hours. <span class="font-bold text-red-500">45%</span> of freshmen late due to queues.</p>
+                    </div>
+
+                    <div onclick="updateChart('location')" class="p-6 rounded-xl border border-stone-200 bg-stone-50 hover:border-teal-400 hover:shadow-md cursor-pointer transition-all group" id="card-location">
+                        <div class="flex items-center gap-4 mb-2">
+                            <span class="text-3xl">🗺️</span>
+                            <h3 class="text-xl font-bold text-stone-800">Unknown Location</h3>
+                        </div>
+                        <p class="text-stone-600 text-sm group-hover:text-stone-900">Spatial cognitive deficiency. <span class="font-bold text-red-500">74%</span> spend >2 weeks finding study spots.</p>
+                    </div>
+
+                    <div onclick="updateChart('how')" class="p-6 rounded-xl border border-stone-200 bg-stone-50 hover:border-teal-400 hover:shadow-md cursor-pointer transition-all group" id="card-how">
+                        <div class="flex items-center gap-4 mb-2">
+                            <span class="text-3xl">🤝</span>
+                            <h3 class="text-xl font-bold text-stone-800">Unknown How</h3>
+                        </div>
+                        <p class="text-stone-600 text-sm group-hover:text-stone-900">Reliance on word-of-mouth. <span class="font-bold text-teal-600">84%</span> willing to share experiences.</p>
+                    </div>
+                </div>
+
+                <!-- Visualization -->
+                <div class="bg-stone-50 rounded-2xl p-6 shadow-inner">
+                    <div class="chart-container">
+                        <canvas id="problemChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center text-sm text-stone-500 italic">
+                        Data Source: Primary Research Survey (N=64)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research & Theory Hub -->
+    <section id="research" class="py-20 bg-stone-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold text-stone-900 mb-2">Research & Theory</h2>
+                    <p class="text-stone-600">Combining primary data with academic frameworks.</p>
+                </div>
+                
+                <!-- Tab Controls -->
+                <div class="flex space-x-2 mt-4 md:mt-0 bg-white p-1 rounded-lg border border-stone-200">
+                    <button onclick="switchTab('methodology')" id="tab-btn-methodology" class="px-4 py-2 rounded-md text-sm font-medium bg-teal-100 text-teal-800 transition-colors">Methodology</button>
+                    <button onclick="switchTab('theory')" id="tab-btn-theory" class="px-4 py-2 rounded-md text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors">Theory</button>
+                </div>
+            </div>
+
+            <!-- Tab Content: Methodology -->
+            <div id="content-methodology" class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+                <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-teal-500">
+                    <div class="text-4xl mb-4">🎤</div>
+                    <h3 class="font-bold text-lg mb-2">Interviews</h3>
+                    <p class="text-stone-600 text-sm mb-4">10 Freshmen + 5 Sophomores</p>
+                    <p class="text-xs text-stone-500 bg-stone-100 p-2 rounded">Output: Explored tacit skills only long-term students know.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-indigo-500">
+                    <div class="text-4xl mb-4">🔭</div>
+                    <h3 class="font-bold text-lg mb-2">Observation</h3>
+                    <p class="text-stone-600 text-sm mb-4">Library, Teaching Bldg, Study Areas</p>
+                    <p class="text-xs text-stone-500 bg-stone-100 p-2 rounded">Output: Recorded crowd flow, lighting, noise, and outlet distribution.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-amber-500">
+                    <div class="text-4xl mb-4">📝</div>
+                    <h3 class="font-bold text-lg mb-2">Survey</h3>
+                    <p class="text-stone-600 text-sm mb-4">64 Valid Responses</p>
+                    <p class="text-xs text-stone-500 bg-stone-100 p-2 rounded">Output: Quantified difficulty finding spots & ranked info importance.</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Theory -->
+            <div id="content-theory" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-teal-700 mb-2">Tacit Knowledge</h3>
+                    <p class="text-xs text-stone-400 mb-2">Polanyi (1966)</p>
+                    <p class="text-sm text-stone-600">"Knowledge difficult to express in words." AR helps the <span class="font-semibold">externalization</span> of this experience.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-teal-700 mb-2">Cognitive Load</h3>
+                    <p class="text-xs text-stone-400 mb-2">AR Advantage</p>
+                    <p class="text-sm text-stone-600">Overlaying info on reality eliminates switching between abstract maps and the real world.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-teal-700 mb-2">Situated Learning</h3>
+                    <p class="text-xs text-stone-400 mb-2">Contextual</p>
+                    <p class="text-sm text-stone-600">Users learn in the authentic context, making it easier to understand spatial characteristics.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-teal-700 mb-2">Crowdsourcing</h3>
+                    <p class="text-xs text-stone-400 mb-2">Like Waze/Google Maps</p>
+                    <p class="text-sm text-stone-600">"Crowdsourcing + Location Data" quickly builds a high-quality knowledge base.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Solution Simulator -->
+    <section id="solution" class="py-24 bg-stone-900 text-white overflow-hidden relative">
+        <!-- Background decorative elements -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-teal-500 rounded-full blur-3xl opacity-10 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-amber-500 rounded-full blur-3xl opacity-10 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Experience the Solution</h2>
+                <p class="text-stone-400 max-w-2xl mx-auto">
+                    Toggle between standard views and the AR Tacit Knowledge Map. 
+                    See how "invisible" information becomes visible.
+                </p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center justify-center">
+                
+                <!-- Controls -->
+                <div class="w-full lg:w-1/3 space-y-6">
+                    <div class="bg-stone-800 p-6 rounded-2xl border border-stone-700">
+                        <h3 class="text-lg font-bold text-teal-400 mb-4 uppercase tracking-wider">1. Select Scenario</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="setScenario('library')" id="btn-library" class="p-4 rounded-xl bg-teal-900 border-2 border-teal-500 text-white transition-all hover:bg-teal-800 flex flex-col items-center">
+                                <span class="text-3xl mb-2">📚</span>
+                                <span class="font-medium">Study Room</span>
+                            </button>
+                            <button onclick="setScenario('canteen')" id="btn-canteen" class="p-4 rounded-xl bg-stone-700 border-2 border-transparent text-stone-300 transition-all hover:bg-stone-600 flex flex-col items-center">
+                                <span class="text-3xl mb-2">🍔</span>
+                                <span class="font-medium">Canteen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-800 p-6 rounded-2xl border border-stone-700">
+                        <h3 class="text-lg font-bold text-teal-400 mb-4 uppercase tracking-wider">2. Toggle AR Mode</h3>
+                        <button onclick="toggleAR()" id="ar-toggle" class="w-full py-4 rounded-xl bg-stone-700 font-bold text-xl transition-all shadow-lg flex items-center justify-center gap-3">
+                            <span id="ar-status-icon">⚪</span>
+                            <span id="ar-status-text">Turn AR ON</span>
+                        </button>
+                        <p class="mt-4 text-sm text-stone-400 italic" id="ar-hint">
+                            Click to see hidden tacit knowledge overlays.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Phone Simulator -->
+                <div class="phone-frame w-[320px] h-[640px] shadow-2xl relative">
+                    <!-- Status Bar -->
+                    <div class="absolute top-0 w-full h-8 bg-black/20 z-50 flex justify-between items-center px-4 text-xs font-bold text-white">
+                        <span>12:30 PM</span>
+                        <span>🔋 84%</span>
+                    </div>
+
+                    <!-- Screen Content -->
+                    <div id="phone-screen" class="w-full h-full relative transition-all duration-500 scene-library flex flex-col items-center justify-end pb-0">
+                        
+                        <!-- Scenario Visuals (CSS Composition - No SVG/Images) -->
+                        <div id="visual-library" class="absolute inset-0 flex items-center justify-center">
+                            <!-- A CSS Door Representation -->
+                            <div class="w-48 h-80 bg-stone-300 border-8 border-stone-400 rounded-t-full relative shadow-inner">
+                                <div class="w-4 h-4 bg-stone-500 rounded-full absolute top-1/2 right-4 shadow-sm"></div>
+                                <div class="absolute -top-10 w-full text-center font-bold text-stone-500 tracking-widest">LIBRARY</div>
+                            </div>
+                        </div>
+
+                        <div id="visual-canteen" class="absolute inset-0 flex items-center justify-center hidden">
+                            <!-- A CSS Counter Representation -->
+                            <div class="w-full h-1/2 absolute bottom-0 bg-orange-100 border-t-8 border-orange-200 flex items-end justify-center pb-10">
+                                <div class="text-6xl opacity-20">🍽️</div>
+                            </div>
+                            <div class="absolute top-20 w-full text-center font-bold text-orange-800 tracking-widest text-2xl">CANTEEN</div>
+                        </div>
+
+                        <!-- AR Overlays (Hidden by default) -->
+                        <div id="ar-layer" class="absolute inset-0 z-40 opacity-0 transition-opacity duration-500 pointer-events-none">
+                            <div class="absolute inset-0 bg-black/10 backdrop-contrast-125"></div>
+                            
+                            <!-- Library Overlays -->
+                            <div id="overlay-library" class="w-full h-full relative">
+                                <div class="absolute top-32 left-8 bg-white/90 text-stone-800 px-3 py-2 rounded-lg shadow-lg ar-bubble border-l-4 border-green-500 text-xs">
+                                    <div class="font-bold">Heat: Low 🟢</div>
+                                    <div class="text-stone-500">Plenty of seats</div>
+                                </div>
+                                <div class="absolute top-52 right-8 bg-white/90 text-stone-800 px-3 py-2 rounded-lg shadow-lg ar-bubble border-l-4 border-amber-500 text-xs" style="animation-delay: 1s;">
+                                    <div class="font-bold">Sunny Spot ☀️</div>
+                                    <div class="text-stone-500">"Best lighting here!"</div>
+                                </div>
+                                <div class="absolute bottom-32 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white px-4 py-2 rounded-full shadow-xl font-bold text-sm">
+                                    Rating: 4.8 ★
+                                </div>
+                            </div>
+
+                            <!-- Canteen Overlays -->
+                            <div id="overlay-canteen" class="w-full h-full relative hidden">
+                                <div class="absolute top-40 left-1/2 transform -translate-x-1/2 bg-white/90 text-stone-800 px-4 py-3 rounded-lg shadow-lg ar-bubble border-l-4 border-red-500 text-sm">
+                                    <div class="font-bold text-red-600">High Traffic 🔴</div>
+                                    <div>Wait: ~18 mins</div>
+                                </div>
+                                <div class="absolute bottom-40 right-4 bg-white/90 text-stone-800 px-3 py-2 rounded-lg shadow-lg ar-bubble border-l-4 border-blue-500 text-xs" style="animation-delay: 0.5s;">
+                                    <div class="font-bold">Tip 💡</div>
+                                    <div>"Go to 2nd floor for shorter lines!"</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Camera UI -->
+                        <div class="absolute bottom-8 w-16 h-16 rounded-full border-4 border-white flex items-center justify-center z-50">
+                            <div class="w-12 h-12 bg-white rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap" class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-stone-900 text-center mb-12">Future Roadmap</h2>
+            
+            <div class="relative border-l-4 border-stone-200 ml-6 md:ml-0 space-y-12">
+                <!-- Phase 1 -->
+                <div class="relative pl-12 md:pl-0">
+                    <div class="absolute left-[-10px] md:left-1/2 md:-ml-3 top-0 w-6 h-6 bg-teal-500 rounded-full border-4 border-white shadow-sm"></div>
+                    <div class="md:flex items-center justify-between group">
+                        <div class="md:w-[45%] mb-2 md:mb-0 md:text-right">
+                            <h3 class="text-xl font-bold text-teal-700">Phase I: Data Deepening</h3>
+                            <span class="text-sm font-semibold bg-teal-100 text-teal-800 px-2 py-0.5 rounded">MVP</span>
+                        </div>
+                        <div class="md:w-[45%] text-stone-600">
+                            Integrate campus APIs (e.g., canteen queue cameras) for accurate <span class="font-bold">real-time congestion prediction</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="relative pl-12 md:pl-0">
+                    <div class="absolute left-[-10px] md:left-1/2 md:-ml-3 top-0 w-6 h-6 bg-stone-300 rounded-full border-4 border-white shadow-sm"></div>
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-[45%] mb-2 md:mb-0 md:text-right md:order-1">
+                            <h3 class="text-xl font-bold text-stone-700">Phase II: Smart Integration</h3>
+                        </div>
+                        <div class="md:w-[45%] text-stone-600 md:order-[-1]">
+                            Link with Academic Systems. Auto-recommend study spots <span class="font-bold">"within 5 mins of next class."</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="relative pl-12 md:pl-0">
+                    <div class="absolute left-[-10px] md:left-1/2 md:-ml-3 top-0 w-6 h-6 bg-stone-300 rounded-full border-4 border-white shadow-sm"></div>
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-[45%] mb-2 md:mb-0 md:text-right">
+                            <h3 class="text-xl font-bold text-stone-700">Phase III: Ecosystem</h3>
+                        </div>
+                        <div class="md:w-[45%] text-stone-600">
+                            Extend crowdsourcing to surrounding urban areas (off-campus print shops) to build a broader <span class="font-bold">sharing network</span>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer & References -->
+    <footer class="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4">Project Info</h4>
+                <p class="mb-2">Team: Zhan Haotian, Chai Qizhang</p>
+                <p class="mb-2">Group 6</p>
+                <p>Date: 11/26/2025</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4">Key References</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>1. <strong>Polanyi, M. (1966).</strong> The Tacit Dimension. (Core Theory)</li>
+                    <li>2. <strong>Nonaka, I., & Takeuchi, H. (1995).</strong> The Knowledge-Creating Company.</li>
+                    <li>3. <strong>Johnson, L., et al. (2019).</strong> NMC Horizon Report (AR in Education).</li>
+                    <li>4. <strong>Crowston, K. (2012).</strong> Comparison of crowdsourcing processes.</li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        const state = {
+            chart: null,
+            scenario: 'library',
+            arActive: false
+        };
+
+        // Data for Problem Section
+        const chartData = {
+            time: {
+                label: 'Efficiency Loss due to Queues',
+                data: [45, 55],
+                labels: ['Delayed/Late', 'On Time'],
+                colors: ['#ef4444', '#e5e5e5'], // Red for pain point
+                text: '45% of freshmen have been late or delayed assignment submission due to queuing.'
+            },
+            location: {
+                label: 'Time to Find Study Spot',
+                data: [74, 26],
+                labels: ['> 2 Weeks', '< 2 Weeks'],
+                colors: ['#f59e0b', '#e5e5e5'], // Amber for caution
+                text: '74% of freshmen spend over 2 weeks finding frequently used study spots.'
+            },
+            how: {
+                label: 'Willingness to Share',
+                data: [84, 16],
+                labels: ['Willing to Share', 'Unwilling'],
+                colors: ['#0d9488', '#e5e5e5'], // Teal for solution/positive
+                text: '84% of students are willing to share campus usage experiences.'
+            }
+        };
+
+        // Initialize Chart
+        function initChart() {
+            const ctx = document.getElementById('problemChart').getContext('2d');
+            state.chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.time.labels,
+                    datasets: [{
+                        label: '% of Students',
+                        data: chartData.time.data,
+                        backgroundColor: chartData.time.colors,
+                        borderRadius: 8,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+            // highlight initial card
+            document.getElementById('card-time').classList.add('border-teal-400', 'shadow-md');
+        }
+
+        // Update Chart Interaction
+        function updateChart(type) {
+            const data = chartData[type];
+            
+            // Update Chart
+            state.chart.data.labels = data.labels;
+            state.chart.data.datasets[0].data = data.data;
+            state.chart.data.datasets[0].backgroundColor = data.colors;
+            state.chart.update();
+
+            // Update UI Styles
+            ['time', 'location', 'how'].forEach(k => {
+                const card = document.getElementById(`card-${k}`);
+                if (k === type) {
+                    card.classList.add('border-teal-400', 'shadow-md', 'bg-teal-50');
+                    card.classList.remove('bg-stone-50');
+                } else {
+                    card.classList.remove('border-teal-400', 'shadow-md', 'bg-teal-50');
+                    card.classList.add('bg-stone-50');
+                }
+            });
+        }
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            const methodology = document.getElementById('content-methodology');
+            const theory = document.getElementById('content-theory');
+            const btnMeth = document.getElementById('tab-btn-methodology');
+            const btnTheo = document.getElementById('tab-btn-theory');
+
+            if (tab === 'methodology') {
+                methodology.classList.remove('hidden');
+                methodology.classList.add('grid');
+                theory.classList.add('hidden');
+                theory.classList.remove('grid');
+                
+                btnMeth.classList.add('bg-teal-100', 'text-teal-800');
+                btnMeth.classList.remove('text-stone-600', 'hover:bg-stone-100');
+                btnTheo.classList.remove('bg-teal-100', 'text-teal-800');
+                btnTheo.classList.add('text-stone-600', 'hover:bg-stone-100');
+            } else {
+                theory.classList.remove('hidden');
+                theory.classList.add('grid');
+                methodology.classList.add('hidden');
+                methodology.classList.remove('grid');
+
+                btnTheo.classList.add('bg-teal-100', 'text-teal-800');
+                btnTheo.classList.remove('text-stone-600', 'hover:bg-stone-100');
+                btnMeth.classList.remove('bg-teal-100', 'text-teal-800');
+                btnMeth.classList.add('text-stone-600', 'hover:bg-stone-100');
+            }
+        }
+
+        // Simulator Logic: Set Scenario
+        function setScenario(scenario) {
+            state.scenario = scenario;
+            
+            // UI Button Styles
+            const btnLib = document.getElementById('btn-library');
+            const btnCan = document.getElementById('btn-canteen');
+            
+            if (scenario === 'library') {
+                btnLib.classList.replace('bg-stone-700', 'bg-teal-900');
+                btnLib.classList.replace('text-stone-300', 'text-white');
+                btnLib.classList.add('border-teal-500');
+                btnLib.classList.remove('border-transparent');
+                
+                btnCan.classList.replace('bg-teal-900', 'bg-stone-700');
+                btnCan.classList.replace('text-white', 'text-stone-300');
+                btnCan.classList.remove('border-teal-500');
+                btnCan.classList.add('border-transparent');
+
+                // Screen Visuals
+                document.getElementById('phone-screen').classList.replace('scene-canteen', 'scene-library');
+                document.getElementById('visual-library').classList.remove('hidden');
+                document.getElementById('visual-canteen').classList.add('hidden');
+                
+                // Overlay Content
+                document.getElementById('overlay-library').classList.remove('hidden');
+                document.getElementById('overlay-canteen').classList.add('hidden');
+
+            } else {
+                btnCan.classList.replace('bg-stone-700', 'bg-teal-900');
+                btnCan.classList.replace('text-stone-300', 'text-white');
+                btnCan.classList.add('border-teal-500');
+                btnCan.classList.remove('border-transparent');
+
+                btnLib.classList.replace('bg-teal-900', 'bg-stone-700');
+                btnLib.classList.replace('text-white', 'text-stone-300');
+                btnLib.classList.remove('border-teal-500');
+                btnLib.classList.add('border-transparent');
+
+                // Screen Visuals
+                document.getElementById('phone-screen').classList.replace('scene-library', 'scene-canteen');
+                document.getElementById('visual-canteen').classList.remove('hidden');
+                document.getElementById('visual-library').classList.add('hidden');
+
+                // Overlay Content
+                document.getElementById('overlay-canteen').classList.remove('hidden');
+                document.getElementById('overlay-library').classList.add('hidden');
+            }
+        }
+
+        // Simulator Logic: Toggle AR
+        function toggleAR() {
+            state.arActive = !state.arActive;
+            const arLayer = document.getElementById('ar-layer');
+            const btn = document.getElementById('ar-toggle');
+            const icon = document.getElementById('ar-status-icon');
+            const text = document.getElementById('ar-status-text');
+
+            if (state.arActive) {
+                arLayer.classList.remove('opacity-0');
+                btn.classList.replace('bg-stone-700', 'bg-teal-600');
+                btn.classList.add('text-white');
+                icon.innerText = '🟢';
+                text.innerText = 'AR Active';
+            } else {
+                arLayer.classList.add('opacity-0');
+                btn.classList.replace('bg-teal-600', 'bg-stone-700');
+                btn.classList.remove('text-white');
+                icon.innerText = '⚪';
+                text.innerText = 'Turn AR ON';
+            }
+        }
+
+        // Smooth Scroll
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Init
+        window.addEventListener('load', () => {
+            initChart();
+        });
+
+    </script>
+</body>
+</html>
